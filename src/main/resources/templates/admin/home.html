@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Pannello Amministratore - CourseHub</title>
+	<link rel="stylesheet" th:href="@{/css/navbar.css}">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<style>
+		.admin-container {
+			padding: 40px 50px;
+			max-width: 1200px;
+			margin: 0 auto;
+		}
+
+		.admin-header {
+			background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+			color: white;
+			padding: 40px;
+			border-radius: 24px;
+			margin-bottom: 40px;
+			box-shadow: 0 10px 25px rgba(67, 56, 202, 0.15);
+		}
+
+		.admin-header h1 {
+			margin: 0 0 10px 0;
+			font-size: 2.2rem;
+		}
+
+		.admin-header p {
+			margin: 0;
+			opacity: 0.85;
+			font-size: 1.05rem;
+		}
+
+		/* Stats Dashboard */
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 25px;
+			margin-bottom: 40px;
+		}
+
+		.stat-card {
+			background: #fff;
+			padding: 25px;
+			border-radius: 20px;
+			border: 2px solid #eef0f4;
+			box-shadow: 0 5px 15px rgba(0, 0, 0, 0.02);
+			display: flex;
+			align-items: center;
+			gap: 20px;
+		}
+
+		.stat-icon {
+			background: #e8e7fa;
+			color: #5a55ca;
+			width: 60px;
+			height: 60px;
+			border-radius: 16px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 1.8rem;
+		}
+
+		.stat-info h3 {
+			margin: 0 0 5px 0;
+			font-size: 0.9rem;
+			color: #888;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+
+		.stat-info p {
+			margin: 0;
+			font-size: 1.8rem;
+			font-weight: 800;
+			color: #1a1a1a;
+		}
+
+		/* Grid Management */
+		.mgmt-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+			gap: 30px;
+		}
+
+		.mgmt-card {
+			background: #fff;
+			padding: 30px;
+			border-radius: 24px;
+			border: 2px solid #eef0f4;
+			box-shadow: 0 8px 25px rgba(0, 0, 0, 0.04);
+			transition: all 0.3s ease;
+		}
+
+		.mgmt-card:hover {
+			transform: translateY(-8px);
+			border-color: #5a55ca;
+			box-shadow: 0 12px 30px rgba(90, 85, 202, 0.1);
+		}
+
+		.mgmt-card h2 {
+			margin: 0 0 15px 0;
+			font-size: 1.4rem;
+			color: #1a1a1a;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.mgmt-card p {
+			color: #666;
+			font-size: 0.95rem;
+			line-height: 1.6;
+			margin-bottom: 25px;
+		}
+
+		.mgmt-links {
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+		}
+
+		.mgmt-btn {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			padding: 12px 20px;
+			background: #f8fafc;
+			border: 1px solid #e2e8f0;
+			border-radius: 12px;
+			color: #334155;
+			text-decoration: none;
+			font-weight: 600;
+			font-size: 0.9rem;
+			transition: all 0.2s ease;
+		}
+
+		.mgmt-btn:hover {
+			background: #5a55ca;
+			color: white;
+			border-color: #5a55ca;
+		}
+	</style>
+</head>
+
+<body>
+	<!-- Navbar -->
+	<div th:replace="~{fragments/navbar :: nav}"></div>
+
+	<div class="admin-container">
+		<!-- Header -->
+		<div class="admin-header">
+			<h1>Pannello di Controllo Amministratore</h1>
+			<p>Benvenuto nell'area gestionale di CourseHub. Monitora le statistiche e gestisci i contenuti della
+				piattaforma.</p>
+		</div>
+
+
+		<!-- Dashboard Stats -->
+		<div class="stats-grid">
+			<div class="stat-card">
+				<div class="stat-icon">🎓</div>
+				<div class="stat-info">
+					<h3>Corsi Attivi</h3>
+					<p th:text="${numCorsi}">0</p>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon">✍️</div>
+				<div class="stat-info">
+					<h3>Autori</h3>
+					<p th:text="${numAutori}">0</p>
+				</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-icon">👥</div>
+				<div class="stat-info">
+					<h3>Utenti Registrati</h3>
+					<p th:text="${numUtenti}">0</p>
+				</div>
+			</div>
+		</div>
+
+		<!-- Management Sections -->
+		<div class="mgmt-grid">
+			<!-- Corso Mgmt -->
+			<div class="mgmt-card">
+				<h2>📚 Gestione Corsi</h2>
+				<p>Crea, modifica ed elimina i corsi della piattaforma, definendo prezzi, durate, autori e categorie
+					associate.</p>
+				<div class="mgmt-links">
+					<a th:href="@{/admin/nuovoCorso}" class="mgmt-btn">
+						<span>Aggiungi Nuovo Corso</span>
+						<span>+</span>
+					</a>
+					<a th:href="@{/admin/corsi}" class="mgmt-btn">
+						<span>Elenco Gestionale Corsi</span>
+						<span>→</span>
+					</a>
+				</div>
+			</div>
+
+			<!-- Autori Mgmt -->
+			<div class="mgmt-card">
+				<h2>👤 Gestione Autori</h2>
+				<p>Gestisci l'elenco dei docenti e dei creatori di contenuti. Visualizza e modifica le loro biografie e
+					foto profilo.</p>
+				<div class="mgmt-links">
+					<a th:href="@{/admin/nuovoAutore}" class="mgmt-btn">
+						<span>Aggiungi Nuovo Autore</span>
+						<span>+</span>
+					</a>
+					<a th:href="@{/autori}" class="mgmt-btn">
+						<span>Visualizza Elenco Autori</span>
+						<span>→</span>
+					</a>
+				</div>
+			</div>
+
+			<!-- Categorie Mgmt -->
+			<div class="mgmt-card">
+				<h2>🏷️ Gestione Categorie</h2>
+				<p>Organizza il catalogo creando nuove categorie tematiche per permettere agli utenti ricerche più
+					mirate.</p>
+				<div class="mgmt-links">
+					<a th:href="@{/admin/nuovaCategoria}" class="mgmt-btn">
+						<span>Aggiungi Nuova Categoria</span>
+						<span>+</span>
+					</a>
+					<a th:href="@{/categorie}" class="mgmt-btn">
+						<span>Visualizza Categorie</span>
+						<span>→</span>
+					</a>
+				</div>
+			</div>
+
+			<!-- Performance Analisi -->
+			<div class="mgmt-card" style="grid-column: 1 / -1; border-color: #f59e0b; background: #fffdf5;">
+				<h2 style="color: #d97706;">⚡ Analisi Sperimentale delle Prestazioni JPA</h2>
+				<p>Esegui un benchmark in tempo reale sulle diverse strategie di caricamento dei dati (LAZY vs JOIN
+					FETCH vs @EntityGraph) per misurare l'efficienza ed evitare il problema della query N+1.</p>
+				<div class="mgmt-links">
+					<a th:href="@{/admin/performance}" class="mgmt-btn"
+						style="background: #fffbeb; border-color: #fcd34d; color: #b45309;">
+						<span>Avvia Analisi Sperimentale delle Query</span>
+						<span style="font-weight: bold;">⚡ Avvia benchmark</span>
+					</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</body>
+
+</html>

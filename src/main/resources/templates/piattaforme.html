@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+    <h1>Elenco Piattaforme</h1>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Nome Piattaforma</th>
+                <th sec:authorize="hasAuthority('ADMIN')">Azioni</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="p : ${piattaforme}">
+                <td>
+                    <a th:href="@{/piattaforma/{id}(id=${p.id})}" th:text="${p.nome}">Nome</a>
+                </td>
+                
+                <td sec:authorize="hasAuthority('ADMIN')">
+                    <form th:action="@{/admin/eliminaPiattaforma/{id}(id=${p.id})}" method="POST" style="display:inline;">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                        <button type="submit">Elimina</button>
+                    </form>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br>
+    <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/nuovaPiattaforma}">Aggiungi nuova piattaforma</a>
+    <br>
+    <a th:href="@{/corsi}">Torna ai corsi</a>
+</body>
+</html>

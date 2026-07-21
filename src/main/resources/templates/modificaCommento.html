@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifica Commento</title>
+</head>
+<body>
+    <h1>Modifica il tuo commento</h1>
+
+    <form th:action="@{'/commento/modifica/' + ${commento.id}}" method="post">
+        
+        <textarea name="testo" rows="4" cols="50" required th:text="${commento.commento}"></textarea>
+        
+        <br>
+        <button type="submit">Salva Modifiche</button>
+        
+        <a th:href="@{'/corso/' + ${commento.corso.id}}">Annulla</a>
+    </form>
+</body>
+</html>

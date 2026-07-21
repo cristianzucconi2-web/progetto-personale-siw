@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Dettaglio Categoria - CourseHub</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .container { padding: 40px 50px; }
+        .hero-cat { background: #5a55ca; color: white; padding: 40px; border-radius: 25px; margin-bottom: 30px; }
+        .corso-item { 
+            background: #fff; padding: 20px; margin-bottom: 15px; border-radius: 15px; 
+            border: 1px solid #eef0f4; display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .corso-item:hover { border-color: #5a55ca; }
+    </style>
+</head>
+<body>
+
+	<div th:replace="~{fragments/navbar :: nav}"></div>
+
+
+    <div class="container">
+        <!-- Header della categoria -->
+        <div class="hero-cat">
+            <h1 th:text="${categoria.nome}">Nome Categoria</h1>
+            <p th:text="${categoria.descrizione}">Descrizione</p>
+        </div>
+        
+        <h2>Corsi disponibili</h2>
+        
+        <!-- Lista corsi come elenco moderno -->
+        <div th:if="${not #lists.isEmpty(categoria.corsi)}">
+            <div th:each="corso : ${categoria.corsi}" class="corso-item">
+                <span th:text="${corso.titolo}" style="font-weight: 600;">Titolo Corso</span>
+                <a th:href="@{/corso/{id}(id=${corso.id})}" class="btn-outline">Vai al Corso</a>
+            </div>
+        </div>
+        
+        <!-- Messaggio se la lista è vuota -->
+        <div th:if="${#lists.isEmpty(categoria.corsi)}">
+            <p>Non ci sono ancora corsi in questa categoria.</p>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <a th:href="@{/categorie}" class="btn btn-blue">← Torna alle categorie</a>
+        </div>
+    </div>
+
+</body>
+</html>

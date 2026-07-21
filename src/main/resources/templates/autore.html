@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Dettaglio Autore</title>
+</head>
+<body>
+
+    <h1>Dettagli dell'autore</h1>
+
+    <div>
+        <p><strong>Nome Autore:</strong> <span th:text="${autore.nome} + ' '+ ${autore.cognome} "></span></p>
+		<p><strong>Biografia:</strong> 
+		    <span th:if="${autore.biografia != null}" th:text="${autore.biografia}">Biografia...</span>
+		    <span th:if="${autore.biografia == null}">Nessuna biografia disponibile.</span>
+		</p>        
+    </div>
+	
+	
+
+	<hr>
+
+	<h3>Corsi di questo autore:</h3>
+	<div th:if="${autore.corsi != null and not #lists.isEmpty(autore.corsi)}">
+	    <ul>
+	        <li th:each="corso : ${autore.corsi}">
+	            <a th:href="@{/corso/{id}(id=${corso.id})}" th:text="${corso.titolo}">Titolo Corso</a>
+	        </li>
+	    </ul>
+	</div>
+	<div th:if="${autore.corsi == null or #lists.isEmpty(autore.corsi)}">
+	    <p>Questo autore non ha ancora pubblicato corsi.</p>
+	</div>
+    <div sec:authorize="hasAuthority('ADMIN')">
+        <a th:href="@{/admin/modificaAutore/{id}(id=${autore.id})}">Modifica Autore</a>
+        
+        <form th:action="@{/admin/eliminaAutore/{id}(id=${autore.id})}" method="POST" style="display:inline;">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            <button type="submit">Elimina Autore</button>
+        </form>
+    </div>
+
+    <br>
+    <a th:href="@{/autori}">Torna alla lista autori</a>
+
+</body>
+</html>

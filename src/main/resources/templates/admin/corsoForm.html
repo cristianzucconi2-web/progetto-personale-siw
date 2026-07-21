@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuovo Corso - CourseHub</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .container { padding: 40px 50px; max-width: 600px; }
+        .form-card { background: #fff; padding: 30px; border-radius: 20px; border: 2px solid #eef0f4; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+
+    <div class="container">
+        <h1>Aggiungi un nuovo corso</h1>
+        
+        <div class="form-card">
+            <form th:action="@{/admin/nuovoCorso}" method="POST" th:object="${corso}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                
+                <!-- Visualizzazione errori di validazione -->
+                <div th:if="${#fields.hasErrors('*')}">
+                    <ul>
+                        <li th:each="err : ${#fields.errors('*')}" th:text="${err}" style="color: red;"></li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label>Titolo:</label>
+                    <input type="text" th:field="*{titolo}" required />
+                </div>
+                
+                <div class="form-group">
+                    <label>Descrizione:</label>
+                    <textarea th:field="*{descrizione}" rows="4" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Prezzo:</label>
+                    <input type="number" step="0.01" th:field="*{prezzo}" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Durata (ore):</label>
+                    <input type="number" th:field="*{durata}" required />
+                </div>
+
+                <div class="form-group">
+                    <label>URL Corso:</label>
+                    <input type="url" th:field="*{urlCorso}" />
+                </div>
+
+                <div class="form-group">
+                    <label>Piattaforma:</label>
+                    <select th:field="*{piattaforma}" required>
+                        <option value="" disabled selected>Seleziona una piattaforma</option>
+                        <!-- Assicurati di passare la lista 'piattaforme' dal Controller -->
+                        <option th:each="p : ${piattaforme}" th:value="${p.id}" th:text="${p.nome}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Autore:</label>
+                    <select th:field="*{autore}" required>
+                        <option th:each="a : ${autori}" th:value="${a.id}" th:text="${a.nome + ' ' + a.cognome}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Categorie (tieni premuto CTRL per selezionarne più di una):</label>
+                    <select th:field="*{categorie}" multiple>
+                        <option th:each="c : ${categorie}" th:value="${c.id}" th:text="${c.nome}"></option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-primary" style="border:none; cursor:pointer;">Salva Corso</button>
+                <a th:href="@{/corsi}" style="margin-left: 15px; color: #666; text-decoration: none;">Annulla</a>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

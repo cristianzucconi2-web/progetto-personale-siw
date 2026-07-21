@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifica Categoria</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .container { padding: 40px 50px; max-width: 600px; }
+        .form-card { background: #fff; padding: 30px; border-radius: 20px; border: 2px solid #eef0f4; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+
+    <div class="container">
+        <h1>Modifica Categoria</h1>
+
+        <div class="form-card">
+            <form th:action="@{/admin/modificaCategoria/{id}(id=${categoria.id})}" method="POST" th:object="${categoria}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="form-group">
+                    <label>Nome:</label>
+                    <input type="text" th:field="*{nome}" required />
+                </div>
+                
+                <div class="form-group">
+                    <label>Descrizione:</label>
+                    <textarea th:field="*{descrizione}" rows="4" required></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary" style="border:none; cursor:pointer;">Salva Modifiche</button>
+                <a th:href="@{/categorie}" style="margin-left: 15px; color: #666; text-decoration: none;">Annulla</a>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>

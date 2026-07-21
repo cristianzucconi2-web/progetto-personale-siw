@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<title>Ricerca Corsi - CourseHub</title>
+	<link rel="stylesheet" th:href="@{/css/navbar.css}">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<style>
+		.container {
+			padding: 40px 50px;
+		}
+
+		.hero-search {
+			background: #5a55ca;
+			color: white;
+			padding: 40px;
+			border-radius: 25px;
+			margin-bottom: 30px;
+		}
+
+		.category-tag {
+			background: rgba(255, 255, 255, 0.2);
+			padding: 5px 15px;
+			border-radius: 20px;
+			display: inline-block;
+			margin-right: 10px;
+			margin-bottom: 10px;
+		}
+	</style>
+</head>
+
+<body>
+
+	<div th:replace="~{fragments/navbar :: nav}"></div>
+
+	<div class="container">
+		<div class="hero-search">
+			<h1>Cerca i tuoi corsi</h1>
+			<p>Esplora il nostro catalogo tramite le nostre aree tematiche:</p>
+
+			<div style="margin-top: 20px;">
+				<span th:each="cat : ${categorie}" class="category-tag" th:text="${cat.nome}"></span>
+			</div>
+		</div>
+
+		<!-- Qui React caricherà i risultati -->
+		<div id="root"></div>
+	</div>
+
+	<!-- Script React -->
+	<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+	<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+	<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+	<script type="text/babel" src="/js/cerca.js"></script>
+
+</body>
+
+</html>

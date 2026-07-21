@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>CourseHub - Home</title>
+    <!-- CSS separati per Navbar e Stile generale -->
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+    <!-- Navbar -->
+	<div th:replace="~{fragments/navbar :: nav}"></div>
+
+
+    <!-- Sezione Hero -->
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Benvenuto su CourseHub</h1>
+            <p>La migliore piattaforma per la tua formazione. Impara con i migliori, quando vuoi.</p>
+            <a th:href="@{/corsi}" class="btn btn-blue">Inizia a studiare ora!</a>
+        </div>
+        <div class="hero-image">
+            <img th:src="@{/images/students.jpg}" alt="Studenti">
+        </div>
+    </section>
+	
+	<!-- Sezione tre colonne -->
+	    <section class="features">
+	        <!-- Card 1: Corsi -->
+	        <div class="feature-card">
+	            <h3>Scopri i nostri Corsi</h3>
+	            <p>Esplora il nostro catalogo completo e trova il percorso perfetto per te.</p>
+	            <a th:href="@{/corsi}">Vai ai Corsi →</a>
+	        </div>
+
+	        <!-- Card 2: Aree Tematiche -->
+	        <div class="feature-card">
+	            <h3>Aree Tematiche</h3>
+	            <p>Naviga tra i nostri ambiti di studio, dalla tecnologia al design.</p>
+	            <a th:href="@{/categorie}">Esplora →</a>
+	        </div>
+
+	        <!-- Card 3: Autori -->
+	        <div class="feature-card">
+	            <h3>I nostri Autori</h3>
+	            <p>Impara dai migliori esperti del settore e dai professionisti certificati.</p>
+	            <a th:href="@{/autori}">Conosci gli Autori →</a>
+	        </div>
+	    </section>
+
+</body>
+</html>

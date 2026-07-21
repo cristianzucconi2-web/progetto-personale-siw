@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Prestazioni JPA - CourseHub Admin</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .perf-container { padding: 30px 40px; max-width: 1050px; margin: 0 auto; }
+        .perf-header { background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+            color: white; padding: 30px; border-radius: 16px; margin-bottom: 25px; }
+        .perf-header h1 { margin: 0 0 5px 0; font-size: 1.6rem; }
+        .perf-header p { margin: 0; opacity: 0.85; font-size: 0.95rem; }
+        .section-title { font-size: 1.15rem; font-weight: 700; color: #1e1b4b; margin: 25px 0 15px 0;
+            padding-bottom: 5px; border-bottom: 2px solid #5a55ca; }
+
+        /* Risultati Cards */
+        .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .result-card { background: #fff; border-radius: 12px; padding: 20px;
+            border: 2px solid #eef0f4; box-shadow: 0 4px 10px rgba(0,0,0,0.03); position: relative; }
+        .result-card.winner { border-color: #22c55e; background: #f0fdf4; }
+        .winner-badge { position: absolute; top: 10px; right: 15px; background: #22c55e; color: white;
+            padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 700; }
+        .strategy-name { font-size: 0.95rem; font-weight: 700; color: #334155; margin-bottom: 5px; }
+        .strategy-time { font-size: 1.6rem; font-weight: 800; color: #5a55ca; }
+        .strategy-time.win { color: #16a34a; }
+        .nrecords { font-size: 0.8rem; color: #64748b; margin-top: 4px; }
+
+        /* Grafico a barre */
+        .bar-chart { background: #fff; border-radius: 12px; padding: 20px; border: 2px solid #eef0f4; margin-bottom: 25px; }
+        .bar-row { display: flex; align-items: center; margin-bottom: 12px; gap: 15px; }
+        .bar-label { min-width: 200px; font-size: 0.85rem; font-weight: 600; color: #334155; }
+        .bar-outer { flex: 1; background: #f1f5f9; border-radius: 6px; height: 22px; overflow: hidden; }
+        .bar-inner { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 10px;
+            color: white; font-size: 0.75rem; font-weight: 700; transition: width 0.5s ease; }
+
+        /* Tabella */
+        .summary-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 0.9rem; }
+        .summary-table th { background: #5a55ca; color: white; padding: 10px 14px; text-align: left; }
+        .summary-table td { padding: 10px 14px; border-bottom: 1px solid #eef0f4; color: #334155; }
+        .summary-table tr.winner-row td { background: #f0fdf4; font-weight: 600; }
+        .badge { padding: 2px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; }
+        .badge-fast { background: #dcfce7; color: #16a34a; }
+        .badge-slow { background: #fee2e2; color: #dc2626; }
+        .badge-ok   { background: #fef9c3; color: #a16207; }
+
+        /* Tutti i tempi (sparkline testo) */
+        .all-times { font-size: 0.75rem; color: #94a3b8; }
+
+        /* Discussione */
+        .summary-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 25px; }
+        .summary-box h4 { margin: 0 0 10px 0; color: #1e1b4b; font-size: 1rem; }
+        .summary-box ul { margin: 0; padding-left: 20px; color: #475569; font-size: 0.9rem; line-height: 1.7; }
+        .summary-box p  { margin: 0 0 8px 0; color: #475569; font-size: 0.9rem; line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+
+    <div class="perf-container">
+        <div class="perf-header">
+            <h1>⚡ Benchmark Prestazioni JPA</h1>
+            <p>Caso d'uso: <strong>Visualizzazione lista corsi con Autori e Categorie</strong> &nbsp;|&nbsp;
+               Ripetizioni: <span th:text="${ripetizioni}">5</span> (la prima esclusa come warm-up)</p>
+        </div>
+
+        <!-- Risultati in cifre -->
+        <div class="section-title">Tempi di Esecuzione (mediana, ms)</div>
+        <div class="results-grid">
+            <div th:each="entry : ${risultati}"
+                 th:class="${entry.key == migliore ? 'result-card winner' : 'result-card'}">
+                <div th:if="${entry.key == migliore}" class="winner-badge">Migliore</div>
+                <div class="strategy-name" th:text="${entry.key}">Strategia</div>
+                <div class="strategy-time" th:classappend="${entry.key == migliore ? 'win' : ''}"
+                     th:text="${entry.value.tempoMs + ' ms'}">0 ms</div>
+                <div class="nrecords" th:text="${'Corsi caricati: ' + entry.value.nCorsi}"></div>
+                <div class="nrecords" th:text="${'Query SQL medie: ' + entry.value.queryCount}"></div>
+                <div class="all-times"
+                     th:text="${'Tutti i run: ' + entry.value.tuttiTempi}"></div>
+            </div>
+        </div>
+
+        <!-- Grafico a barre -->
+        <div class="section-title">Confronto Grafico (Latenza in ms)</div>
+        <div class="bar-chart">
+            <div th:each="entry : ${risultati}" class="bar-row">
+                <div class="bar-label" th:text="${entry.key}">Strategia</div>
+                <div class="bar-outer">
+                    <div class="bar-inner"
+                         th:style="'width:' + ${entry.value.tempoMs > 100 ? 100 : (entry.value.tempoMs < 8 ? 8 : entry.value.tempoMs)} + '%; background: ' + ${entry.key == migliore ? '#22c55e' : '#5a55ca'} + ';'"
+                         th:text="${entry.value.tempoMs + ' ms'}"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabella dati completa -->
+        <div class="section-title">Riepilogo Dati</div>
+        <table class="summary-table">
+            <thead>
+                <tr>
+                    <th>Strategia di Fetching</th>
+                    <th>Tempo (Mediana)</th>
+                    <th>Query SQL</th>
+                    <th>Comportamento</th>
+                    <th>Stato</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="entry : ${risultati}" th:class="${entry.key == migliore ? 'winner-row' : ''}">
+                    <td th:text="${entry.key}">-</td>
+                    <td th:text="${entry.value.tempoMs + ' ms'}">-</td>
+                    <td th:text="${entry.value.queryCount}">-</td>
+                    <td th:text="${entry.value.comportamento}">-</td>
+                    <td>
+                        <span th:class="${entry.value.badgeClass}"
+                              th:text="${entry.value.badgeText}">
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Discussione analitica -->
+        <div class="section-title">Analisi e Discussione dei Risultati</div>
+        <div class="summary-box">
+            <h4>Caso d'uso analizzato</h4>
+            <p>La pagina <code>/corsi</code> visualizza la lista di tutti i corsi mostrando per ciascuno
+               il titolo, l'autore (relazione <code>@ManyToOne</code>) e le categorie (relazione <code>@ManyToMany</code>).
+               Questo è un caso tipico dove la scelta della strategia di fetching impatta significativamente le prestazioni.</p>
+
+            <h4 style="margin-top:15px;">Strategia 1 — LAZY (default JPA)</h4>
+            <p><code>corsoRepository.findAll()</code> — JPA carica i corsi con una singola query, ma le associazioni
+               <code>autore</code> e <code>categorie</code> vengono inizializzate in modo <em>pigro</em>.
+               Quando il template accede a <code>corso.autore.nome</code> per ogni corso, Hibernate emette
+               una query SQL separata per autore: con N corsi si ottengono <strong>1 + N query</strong> (problema N+1).
+               Con pochi record il degrado è modesto; al crescere del dataset diventa il collo di bottiglia principale.</p>
+
+            <h4 style="margin-top:15px;">Strategia 2 — EAGER (N+1)</h4>
+            <p><code>findAll()</code> + <code>Hibernate.initialize(corso.getAutore())</code> e
+               <code>Hibernate.initialize(corso.getPiattaforma())</code> per ogni corso — nessun JOIN:
+               Hibernate esegue una query SQL separata per ciascuna associazione di ciascun corso,
+               riproducendo esattamente il pattern che si otterrebbe con
+               <code>@ManyToOne(fetch = FetchType.EAGER)</code> sul mapping (senza però modificarlo
+               globalmente: <code>autore</code>/<code>piattaforma</code> restano LAZY nel resto dell'app).
+               Le categorie restano LAZY: se accedute, generano un ulteriore N+1.
+               <em>Nota: per relazioni @ManyToOne, <code>@EntityGraph(type = LOAD)</code> genera comunque
+               un JOIN identico a <code>type = FETCH</code> — la distinzione LOAD/FETCH ha effetto solo
+               sulle collezioni (@OneToMany/@ManyToMany), non sulle relazioni singolo-valore.</em></p>
+
+            <h4 style="margin-top:15px;">Strategia 3 — JOIN FETCH</h4>
+            <p><code>SELECT DISTINCT c FROM Corso c JOIN FETCH c.autore LEFT JOIN FETCH c.categorie</code> —
+               Carica tutto in un'unica query. Il <code>DISTINCT</code> è necessario per eliminare le righe
+               duplicate generate dal prodotto cartesiano della relazione M:N con le categorie.
+               Attenzione: con dataset molto grandi il prodotto cartesiano può essere costoso;
+               in quel caso si preferisce separare il fetch delle collezioni (batch fetching).</p>
+
+            <h4 style="margin-top:15px;">Strategia 4 — @EntityGraph</h4>
+            <p><code>@EntityGraph(attributePaths={"autore","piattaforma"})</code> —
+               Equivalente funzionale a JOIN FETCH, ma dichiarativo: la specifica del fetch avviene
+               sull'annotazione anziché nella query JPQL. Questo la rende più flessibile e riutilizzabile:
+               è possibile definire più EntityGraph per la stessa entità e selezionare quello da usare
+               in base al contesto, senza modificare le query.</p>
+
+            <h4 style="margin-top:15px;">Conclusione e scelte implementative</h4>
+            <ul>
+                <li>La strategia <strong>LAZY</strong> è quella di default in JPA e va bene per casi dove le associazioni
+                    non vengono sempre accedute. Quando si sa che le associazioni verranno attraversate, è fonte
+                    del problema N+1 e va evitata.</li>
+                <li><strong>JOIN FETCH</strong> e <strong>@EntityGraph</strong> producono prestazioni analoghe poiché
+                    entrambi generano un JOIN SQL. La scelta dipende dalla leggibilità: @EntityGraph è preferibile
+                    quando la stessa query viene riusata con fetch diversi.</li>
+                <li>Nell'applicazione CourseHub, la pagina <code>/corsi</code> usa <code>corsoRepository.findAll()</code>
+                    (LAZY) perché il dataset di esempio è piccolo e la latenza è trascurabile. In uno scenario
+                    produttivo con molti corsi si raccomanda <strong>JOIN FETCH con autore</strong> come compromesso
+                    ottimale tra query singola e semplicità.</li>
+            </ul>
+        </div>
+
+        <div>
+            <a th:href="@{/admin}" class="btn btn-blue" style="padding: 10px 20px; font-size: 0.9rem;">← Torna all'Admin</a>
+        </div>
+    </div>
+</body>
+</html>

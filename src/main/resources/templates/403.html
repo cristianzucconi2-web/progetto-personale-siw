@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accesso Negato - CourseHub</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .error-container { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 40px; }
+        .error-card { background: #fff; border-radius: 24px; padding: 50px 60px; text-align: center;
+            border: 2px solid #fee2e2; box-shadow: 0 10px 30px rgba(220,38,38,0.08); max-width: 550px; }
+        .error-code { font-size: 6rem; font-weight: 900; color: #fee2e2;
+            background: linear-gradient(135deg, #ea580c, #f97316);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; line-height: 1; margin-bottom: 10px; }
+        .error-title { font-size: 1.5rem; font-weight: 700; color: #1a1a1a; margin-bottom: 15px; }
+        .error-message { color: #666; line-height: 1.6; margin-bottom: 30px; }
+        .back-link { display: inline-block; background: #5a55ca; color: white;
+            padding: 12px 30px; border-radius: 50px; text-decoration: none;
+            font-weight: 600; transition: background 0.2s; }
+        .back-link:hover { background: #4945b5; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+
+    <div class="error-container">
+        <div class="error-card">
+            <div class="error-code">403</div>
+            <div class="error-title">Accesso Negato</div>
+            <p class="error-message">
+                Non disponi delle autorizzazioni necessarie per accedere a questa risorsa. Contatta l'amministratore se ritieni che si tratti di un errore.
+            </p>
+            <a th:href="@{/}" class="back-link">← Torna alla Home</a>
+        </div>
+    </div>
+</body>
+</html>

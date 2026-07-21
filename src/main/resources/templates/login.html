@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Accedi - CourseHub</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .container { padding: 40px 50px; max-width: 400px; margin: 50px auto; }
+        .form-card { background: #fff; padding: 30px; border-radius: 20px; border: 2px solid #eef0f4; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; }
+        .error-msg { color: #ff4d4d; margin-bottom: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Accedi a CourseHub</h1>
+
+        <div class="form-card">
+            <!-- Messaggio di errore -->
+            <div th:if="${param.error}" class="error-msg">
+                Username o password errati. Riprova.
+            </div>
+
+            <form th:action="@{/login}" method="POST">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required />
+                </div>
+
+                <button type="submit" class="btn-primary" style="width:100%; border:none; cursor:pointer;">Accedi</button>
+            </form>
+
+            <div style="margin-top: 20px; text-align: center; color: #666;">
+                <p>Non sei registrato? <a th:href="@{/register}" style="color: #5a55ca; font-weight: bold;">Registrati</a></p>
+                <a th:href="@{/}" style="color: #999; font-size: 0.9rem;">Torna alla home</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

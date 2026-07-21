@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Errore - CourseHub</title>
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .error-container { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 40px; }
+        .error-card { background: #fff; border-radius: 24px; padding: 50px 60px; text-align: center;
+            border: 2px solid #fee2e2; box-shadow: 0 10px 30px rgba(220,38,38,0.08); max-width: 550px; }
+        .error-code { font-size: 6rem; font-weight: 900; color: #fee2e2;
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; line-height: 1; margin-bottom: 10px; }
+        .error-title { font-size: 1.5rem; font-weight: 700; color: #1a1a1a; margin-bottom: 15px; }
+        .error-message { color: #666; line-height: 1.6; margin-bottom: 30px; }
+        .error-detail { background: #f8f9fa; border-radius: 12px; padding: 12px 20px;
+            font-family: monospace; font-size: 0.8rem; color: #999; margin-bottom: 25px;
+            text-align: left; word-break: break-all; }
+        .back-link { display: inline-block; background: #5a55ca; color: white;
+            padding: 12px 30px; border-radius: 50px; text-decoration: none;
+            font-weight: 600; transition: background 0.2s; }
+        .back-link:hover { background: #4945b5; }
+    </style>
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: nav}" th:if="${true}"></div>
+
+    <div class="error-container">
+        <div class="error-card">
+            <div class="error-code" th:text="${errorCode != null ? errorCode : '500'}">500</div>
+            <div class="error-title">
+                <span th:if="${errorCode == '404'}">Pagina non trovata</span>
+                <span th:if="${errorCode == '403'}">Accesso negato</span>
+                <span th:if="${errorCode != '404' and errorCode != '403'}">Qualcosa è andato storto</span>
+            </div>
+            <p class="error-message" th:text="${errorMessage != null ? errorMessage : 'Si è verificato un errore imprevisto. Riprova più tardi.'}">
+                Messaggio di errore
+            </p>
+            <div class="error-detail" th:if="${errorDetail != null}" th:text="${errorDetail}"></div>
+            <a th:href="@{/}" class="back-link">← Torna alla Home</a>
+        </div>
+    </div>
+</body>
+</html>

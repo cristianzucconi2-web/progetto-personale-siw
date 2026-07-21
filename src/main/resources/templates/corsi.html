@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Corsi - CourseHub</title>
+    <!-- Importiamo i file CSS che abbiamo già creato -->
+    <link rel="stylesheet" th:href="@{/css/navbar.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Aggiunte specifiche per la pagina corsi */
+        .container { padding: 40px 50px; }
+        .grid-corsi { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; margin-top: 20px; }
+        .card-corso { background: #fff; padding: 25px; border-radius: 20px; border: 2px solid #eef0f4; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .card-corso h3 { margin-top: 0; color: #1a1a1a; }
+        .badge { background: #e0f7fa; color: #007bff; padding: 5px 10px; border-radius: 10px; font-size: 0.8rem; display: inline-block; margin-top: 5px; }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar sempre presente -->
+    <div th:replace="~{fragments/navbar :: nav}"></div>
+
+    <div class="container">
+        <h1>Tutti i nostri corsi</h1>
+
+        <div sec:authorize="hasAuthority('ADMIN')" style="margin-bottom: 20px;">
+            <a th:href="@{/admin/nuovoCorso}" class="btn btn-blue">+ Aggiungi Nuovo Corso</a>
+        </div>
+
+        <!-- Griglia di Card al posto della tabella -->
+        <div class="grid-corsi">
+            <div th:each="corso : ${corsi}" class="card-corso">
+                <h3 th:text="${corso.titolo}">Nome Corso</h3>
+				<p><strong>Autore:</strong> 
+				    <span th:text="${corso.autore != null ? corso.autore.nome + ' ' + corso.autore.cognome : 'Autore non specificato'}"></span>
+				</p>     
+				           
+                <div>
+                    <span class="badge" th:each="cat : ${corso.categorie}" th:text="${cat.nome}"></span>
+                </div>
+                
+                <div style="margin-top: 20px;">
+                    <a th:href="@{/corso/{id}(id=${corso.id})}" class="btn-outline">Dettagli</a>
+                    
+                    <span sec:authorize="hasAuthority('ADMIN')">
+                        <a th:href="@{/admin/modificaCorso/{id}(id=${corso.id})}">Modifica</a>
+                        <form th:action="@{/admin/eliminaCorso/{id}(id=${corso.id})}" method="POST" style="display:inline;">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <button type="submit" style="color:red; border:none; background:none; cursor:pointer;">Elimina</button>
+                        </form>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
